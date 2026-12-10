@@ -104,15 +104,18 @@ app/src/main/java/com/example/
 ## 🚀 Getting Started
 
 ### Prerequisites
-- Android Studio (Ladybug or newer recommended) with JDK 11+
-- Android SDK 36
+- Android Studio with Android Gradle plugin 9.1.1 support
+- JDK 17 or newer to run Gradle
+- Android SDK Platform 36.1 (`compileSdk` 36 with minor API level 1)
 
 ### Build & Run
 
+The included wrapper uses Gradle 9.3.1. On Windows PowerShell, use `.\gradlew.bat` in place of `./gradlew` in the examples below.
+
 1. **Clone the repository**
    ```bash
-   git clone <your-repo-url>
-   cd <your-repo-folder>
+   git clone https://github.com/Rohitbokam/Shortcuts.git
+   cd Shortcuts
    ```
 
 2. **Build the debug APK**
