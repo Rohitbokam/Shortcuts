@@ -10,7 +10,7 @@ and launcher shortcuts provide additional entry points.
 
 ## Try it
 
-1. Clone this repository and open it in Android Studio with JDK 17+, Gradle
+1. Clone this repository and open it in Android Studio with JDK 21+ (for Android SDK 36 Robolectric tests), Gradle
    9.3.1 (the wrapper is included), and Android SDK Platform 36.1.
 2. Run `./gradlew assembleDebug` (Windows: `.\gradlew.bat assembleDebug`).
    The debug APK is generated under `app/build/outputs/apk/debug/`.
