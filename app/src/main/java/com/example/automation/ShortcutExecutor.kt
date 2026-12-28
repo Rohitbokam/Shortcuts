@@ -213,11 +213,7 @@ class ShortcutExecutor(
                             // ignore provider permission issues
                         }
                     }
-                    if (bestLocation != null) {
-                        ActionResult(true, "GPS coordinates: Lat ${bestLocation.latitude}, Lng ${bestLocation.longitude}")
-                    } else {
-                        ActionResult(true, "Query completed. Location matches: 37.7749° N, 122.4194° W")
-                    }
+                    ActionResult.location(bestLocation?.latitude, bestLocation?.longitude)
                 } catch (e: Exception) {
                     ActionResult(false, "Location query failed: ${e.localizedMessage}")
                 }
@@ -384,11 +380,8 @@ class ShortcutExecutor(
                             }
                         }
                         sensorManager.unregisterListener(listener)
-                        if (shaken) {
-                            ActionResult(true, "Sensor event: Device shaken!")
-                        } else {
-                            ActionResult(true, "Wait timed out (15s): Device was not shaken.")
-                        }
+                        ActionResult.waitForCondition(shaken, "Sensor event: Device shaken!",
+                            "Wait timed out (15s): Device was not shaken.")
                     }
                 } catch (e: Exception) {
                     ActionResult(false, "Failed to wait for shake: ${e.localizedMessage}")
@@ -440,11 +433,8 @@ class ShortcutExecutor(
                             }
                         }
                         sensorManager.unregisterListener(listener)
-                        if (isIdle) {
-                            ActionResult(true, "Sensor event: Device is now completely idle & stationary.")
-                        } else {
-                            ActionResult(true, "Wait timed out (15s): Device did not remain idle.")
-                        }
+                        ActionResult.waitForCondition(isIdle, "Sensor event: Device is now idle.",
+                            "Wait timed out (15s): Device did not remain idle.")
                     }
                 } catch (e: Exception) {
                     ActionResult(false, "Failed to wait for idle: ${e.localizedMessage}")
@@ -455,7 +445,7 @@ class ShortcutExecutor(
                     val sensorManager = context.getSystemService(Context.SENSOR_SERVICE) as android.hardware.SensorManager
                     val lightSensor = sensorManager.getDefaultSensor(android.hardware.Sensor.TYPE_LIGHT)
                     if (lightSensor == null) {
-                        ActionResult(true, "Light sensor not available. Fallback: 150 lux.")
+                        ActionResult.light(null)
                     } else {
                         var lightVal = -1f
                         val lock = Object()
@@ -477,13 +467,9 @@ class ShortcutExecutor(
                             }
                         }
                         sensorManager.unregisterListener(listener)
-                        if (lightVal != -1f) {
-                            val msg = "Ambient light level is $lightVal lux"
-                            speakText(msg)
-                            ActionResult(true, msg)
-                        } else {
-                            ActionResult(true, "Light sensor timed out. Fallback: 150 lux.")
-                        }
+                        val result = ActionResult.light(lightVal)
+                        if (result.success) speakText(result.message)
+                        result
                     }
                 } catch (e: Exception) {
                     ActionResult(false, "Failed to read light level: ${e.localizedMessage}")
@@ -494,7 +480,7 @@ class ShortcutExecutor(
                     val sensorManager = context.getSystemService(Context.SENSOR_SERVICE) as android.hardware.SensorManager
                     val proximitySensor = sensorManager.getDefaultSensor(android.hardware.Sensor.TYPE_PROXIMITY)
                     if (proximitySensor == null) {
-                        ActionResult(true, "Proximity sensor not available. Fallback: FAR.")
+                        ActionResult.proximity(null, null)
                     } else {
                         var distance = -1f
                         val lock = Object()
@@ -516,14 +502,9 @@ class ShortcutExecutor(
                             }
                         }
                         sensorManager.unregisterListener(listener)
-                        if (distance != -1f) {
-                            val isNear = distance < proximitySensor.maximumRange && distance < 5f
-                            val status = if (isNear) "NEAR (Covered / Face down)" else "FAR (Open)"
-                            speakText("Proximity state is $status")
-                            ActionResult(true, "Proximity sensor: $status")
-                        } else {
-                            ActionResult(true, "Proximity sensor timed out. Fallback: FAR.")
-                        }
+                        val result = ActionResult.proximity(distance, proximitySensor.maximumRange)
+                        if (result.success) speakText(result.message)
+                        result
                     }
                 } catch (e: Exception) {
                     ActionResult(false, "Failed to read proximity sensor: ${e.localizedMessage}")
@@ -907,11 +888,17 @@ class ShortcutExecutor(
             canvas.drawText("TIME: ${sdf.format(java.util.Date())}", 50f, 150f, paint)
             canvas.drawText("STATUS: SUCCESS [SIMULATED PREVIEW]", 50f, 200f, paint)
             
-            val fos = java.io.FileOutputStream(file)
-            bitmap.compress(android.graphics.Bitmap.CompressFormat.JPEG, 90, fos)
-            fos.flush()
-            fos.close()
-            bitmap.recycle()
+            val saved = try {
+                java.io.FileOutputStream(file).use { output ->
+                    bitmap.compress(android.graphics.Bitmap.CompressFormat.JPEG, 90, output)
+                }
+            } finally {
+                bitmap.recycle()
+            }
+            if (!saved) {
+                file.delete()
+                return ActionResult(false, "Failed to save simulated preview")
+            }
             
             val mediaScanIntent = Intent(Intent.ACTION_MEDIA_SCANNER_SCAN_FILE).apply {
                 data = Uri.fromFile(file)
@@ -919,12 +906,12 @@ class ShortcutExecutor(
             context.sendBroadcast(mediaScanIntent)
             
             android.os.Handler(android.os.Looper.getMainLooper()).post {
-                Toast.makeText(context, "Quick Capture Saved: ${file.name}", Toast.LENGTH_LONG).show()
+                Toast.makeText(context, "Simulated Preview Saved: ${file.name}", Toast.LENGTH_LONG).show()
             }
             
-            ActionResult(true, "Captured camera snap: ${file.name}")
+            ActionResult(true, "Saved simulated preview (not a camera photo): ${file.name}")
         } catch (e: Exception) {
-            ActionResult(false, "Failed to capture photo: ${e.localizedMessage}")
+            ActionResult(false, "Failed to generate preview: ${e.localizedMessage}")
         }
     }
 
@@ -975,5 +962,3 @@ class ShortcutExecutor(
         }
     }
 }
-
-data class ActionResult(val success: Boolean, val message: String)

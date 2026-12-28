@@ -189,7 +189,7 @@ fun GalleryTab(
         ),
         GalleryTemplate(
             name = "Discreet Shake Memo",
-            description = "Silently records a 10s background audio memo and takes a quick camera capture on a double shake gesture.",
+            description = "Generates a simulated camera preview and requests a 10-second audio memo on a shake gesture; requires device permissions.",
             colorHex = "#FF2D55", // Hot Red
             iconName = "Mic",
             triggerType = TriggerType.DEVICE_SHAKEN,
@@ -250,7 +250,7 @@ fun GalleryTab(
         ),
         GalleryTemplate(
             name = "Evidence Locker Trigger",
-            description = "Quietly records a 10s audio memo, takes a quick background photo capture, and vibrates to acknowledge.",
+            description = "Creates a simulated preview, requests a 10-second audio memo and vibrates; requires device permissions.",
             colorHex = "#1565C0", // Dark Blue
             iconName = "Shield",
             triggerType = TriggerType.MANUAL,

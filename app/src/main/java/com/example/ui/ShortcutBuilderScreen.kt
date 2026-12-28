@@ -1357,7 +1357,7 @@ fun getActionName(type: ActionType): String {
         ActionType.SET_WIFI -> "Set Wi-Fi State (On/Off)"
         ActionType.SET_BLUETOOTH -> "Set Bluetooth State (On/Off)"
         ActionType.DISCREET_AUDIO_MEMO -> "Discreet 10s Audio Memo"
-        ActionType.CAMERA_CAPTURE -> "Take Quick Camera Capture"
+        ActionType.CAMERA_CAPTURE -> "Generate Simulated Camera Preview"
         ActionType.SPEAK_CLIPBOARD -> "Speak Clipboard Contents"
         ActionType.SPEAK_SMART_GREETING -> "Speak Text-to-Speech Smart Greeting"
         ActionType.WAIT_FOR_SHAKE -> "Wait For Phone Shaken"
@@ -1730,7 +1730,7 @@ fun ActionParamsConfig(
         }
         ActionType.GET_GPS_LOCATION -> {
             Text(
-                text = "No parameters required. Will query active location providers and log current GPS coordinates.",
+                text = "No parameters required. Reads the last-known location from available providers; fails if none is available.",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(vertical = 4.dp)
@@ -1782,7 +1782,7 @@ fun ActionParamsConfig(
         }
         ActionType.CAMERA_CAPTURE -> {
             Text(
-                text = "Takes a quick background photo capture and saves it to local gallery.",
+                text = "Creates a marked simulated preview image. No actual camera photo is taken.",
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(vertical = 4.dp)
@@ -2104,11 +2104,11 @@ fun getActionDescription(type: ActionType): String {
         ActionType.SHOW_TOAST -> "Show a temporary toast message popup at the bottom."
         ActionType.SET_BRIGHTNESS -> "Set system screen brightness level (0% - 100%)."
         ActionType.SPEAK_TIME -> "Vocally speak the current system time out loud."
-        ActionType.GET_GPS_LOCATION -> "Query GPS sensors and speak/log current location."
+        ActionType.GET_GPS_LOCATION -> "Read and log last-known location; fails if unavailable."
         ActionType.SET_WIFI -> "Request settings to toggle Wi-Fi status."
         ActionType.SET_BLUETOOTH -> "Request settings to toggle Bluetooth status."
         ActionType.DISCREET_AUDIO_MEMO -> "Silently record a 10-second background audio memo."
-        ActionType.CAMERA_CAPTURE -> "Silently take a quick picture using the camera."
+        ActionType.CAMERA_CAPTURE -> "Generate a marked preview image; does not take a real photo."
         ActionType.SPEAK_CLIPBOARD -> "Vocally speak whatever is currently on your clipboard."
         ActionType.SPEAK_SMART_GREETING -> "Speak a personalized smart morning/day greeting summary."
         ActionType.WAIT_FOR_SHAKE -> "Pause and wait until device is physically shaken."
